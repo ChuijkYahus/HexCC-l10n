@@ -1,6 +1,6 @@
 package alexyzer.hexcc.casting;
 
-import alexyzer.hexcc.util.Misc;
+import alexyzer.hexcc.misc.Util;
 import at.petrak.hexcasting.api.HexAPI;
 import at.petrak.hexcasting.api.casting.eval.CastResult;
 import at.petrak.hexcasting.api.casting.eval.env.PlayerBasedCastEnv;
@@ -25,11 +25,11 @@ public class PlayerPocketCastEnv extends PlayerBasedCastEnv implements IComputer
 
     //IComputerBasedCastEnv
 
-    public final Misc.DumpableList<String> revealBuffer = new Misc.DumpableList<>();
+    public final Util.DumpableList<String> revealBuffer = new Util.DumpableList<>();
     public @Nullable OperatorSideEffect.DoMishap lastMishap;
 
     @Override
-    public Misc.DumpableList<String> getRevealBuffer() {
+    public Util.DumpableList<String> getRevealBuffer() {
         return revealBuffer;
     }
 

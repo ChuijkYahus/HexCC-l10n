@@ -1,7 +1,7 @@
 package alexyzer.hexcc.mixin.codec;
 
 import alexyzer.hexcc.HexCCConfig;
-import alexyzer.hexcc.util.LuaOps;
+import alexyzer.hexcc.misc.LuaOps;
 import at.petrak.hexcasting.api.casting.math.HexDir;
 import at.petrak.hexcasting.api.casting.math.HexPattern;
 import at.petrak.hexcasting.api.casting.math.HexSignature;

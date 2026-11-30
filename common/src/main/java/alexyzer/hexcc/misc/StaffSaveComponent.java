@@ -1,4 +1,4 @@
-package alexyzer.hexcc.util;
+package alexyzer.hexcc.misc;
 
 import alexyzer.hexcc.HexCC;
 import at.petrak.hexcasting.api.casting.eval.vm.CastingImage;
@@ -22,7 +22,7 @@ public class StaffSaveComponent implements DataComponentType<CastingImage> {
     }
 
     public static final StreamCodec<ByteBuf, CastingImage> NOOP_CODEC =
-            new Misc.NoOpStreamCodec<>(new CastingImage());
+            new Util.NoOpStreamCodec<>(new CastingImage());
 
     @Override
     public @NotNull StreamCodec<? super RegistryFriendlyByteBuf, CastingImage> streamCodec() {

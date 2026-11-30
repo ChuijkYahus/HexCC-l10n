@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.util.function.BiFunction;
 
-import static alexyzer.hexcc.util.IotaPermit.validators;
+import static alexyzer.hexcc.misc.IotaPermit.validators;
 
 public class HexCCAPI {
     public static void registerIotaDeserializationValidator(IotaType<?> iotaType, BiFunction<Iota, ServerLevel, Iota> validator) {

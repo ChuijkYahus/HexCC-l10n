@@ -1,4 +1,4 @@
-package alexyzer.hexcc.util;
+package alexyzer.hexcc.misc;
 
 public interface EntityIotaHexCCAccess {
     boolean hexcc$isArtificial();

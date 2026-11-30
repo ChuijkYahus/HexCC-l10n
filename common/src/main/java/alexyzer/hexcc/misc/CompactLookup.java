@@ -1,4 +1,4 @@
-package alexyzer.hexcc.util;
+package alexyzer.hexcc.misc;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.NotNull;

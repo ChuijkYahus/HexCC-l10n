@@ -1,8 +1,8 @@
 package alexyzer.hexcc.mixin.codec;
 
-import alexyzer.hexcc.util.IotaSerialization;
-import alexyzer.hexcc.util.LuaOps;
-import alexyzer.hexcc.util.Misc;
+import alexyzer.hexcc.misc.IotaSerialization;
+import alexyzer.hexcc.misc.LuaOps;
+import alexyzer.hexcc.misc.Util;
 import at.petrak.hexcasting.api.casting.iota.*;
 import at.petrak.hexcasting.api.utils.TreeList;
 import at.petrak.hexcasting.common.lib.hex.HexIotaTypes;
@@ -71,7 +71,7 @@ public class TypedIotaCodecRedirector {
 
                     var typeResLoc = IXplatAbstractions.INSTANCE.getIotaTypeRegistry().getKey(iotaType);
                     assert typeResLoc != null;
-                    luaIota.add("type", (T) Misc.writeResLocWithHexDefault(typeResLoc));
+                    luaIota.add("type", (T) Util.writeResLocWithHexDefault(typeResLoc));
 
                     return luaIota.build(luaOps.emptyMap());
                 }
@@ -95,7 +95,7 @@ public class TypedIotaCodecRedirector {
                 case Map<?, ?> table -> {
                     //Iota
                     if (table.get("type") instanceof String typeStr) {
-                        var typeResLoc = Misc.parseWithHexDefault(typeStr);
+                        var typeResLoc = Util.parseWithHexDefault(typeStr);
                         var iotaType = IXplatAbstractions.INSTANCE.getIotaTypeRegistry().get(typeResLoc);
 
                         var countBefore = context.totalSize;

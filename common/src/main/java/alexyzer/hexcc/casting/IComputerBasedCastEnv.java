@@ -1,6 +1,6 @@
 package alexyzer.hexcc.casting;
 
-import alexyzer.hexcc.util.Misc;
+import alexyzer.hexcc.misc.Util;
 import at.petrak.hexcasting.api.casting.eval.CastResult;
 import at.petrak.hexcasting.api.casting.eval.sideeffects.OperatorSideEffect;
 import net.minecraft.world.phys.Vec3;
@@ -12,7 +12,7 @@ public interface IComputerBasedCastEnv {
 
     double DEFAULT_AMBIT_RADIUS = 16;
 
-    Misc.DumpableList<String> getRevealBuffer();
+    Util.DumpableList<String> getRevealBuffer();
 
     Vec3 getPos();
     Vec3 getDir();

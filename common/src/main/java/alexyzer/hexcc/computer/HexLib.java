@@ -1,11 +1,11 @@
 package alexyzer.hexcc.computer;
 
 import alexyzer.hexcc.HexCC;
+import alexyzer.hexcc.misc.CompactLookup;
+import alexyzer.hexcc.misc.LanguageWorkaround;
+import alexyzer.hexcc.misc.LuaOps;
+import alexyzer.hexcc.misc.Util;
 import alexyzer.hexcc.mixin.PatternRegistryManifestAccessor;
-import alexyzer.hexcc.util.CompactLookup;
-import alexyzer.hexcc.util.LanguageWorkaround;
-import alexyzer.hexcc.util.LuaOps;
-import alexyzer.hexcc.util.Misc;
 import at.petrak.hexcasting.api.HexAPI;
 import at.petrak.hexcasting.api.casting.iota.IotaType;
 import at.petrak.hexcasting.api.casting.iota.PatternIota;
@@ -59,7 +59,7 @@ public class HexLib implements ILuaAPI {
 
             var pattern = entry.prototype();
             var name = ENGLISH.getOrDefault(langKey);
-            var simpleName = Misc.simplifyName(name);
+            var simpleName = Util.simplifyName(name);
 
             ACTIONS_LIST.add(simpleName);
             names2patterns.put(simpleName.toLowerCase(), pattern);

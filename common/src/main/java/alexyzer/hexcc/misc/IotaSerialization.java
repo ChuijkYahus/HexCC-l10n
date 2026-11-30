@@ -1,4 +1,4 @@
-package alexyzer.hexcc.util;
+package alexyzer.hexcc.misc;
 
 import at.petrak.hexcasting.api.casting.iota.Iota;
 import at.petrak.hexcasting.api.casting.iota.IotaType;

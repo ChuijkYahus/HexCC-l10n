@@ -1,6 +1,6 @@
 package alexyzer.hexcc.casting;
 
-import alexyzer.hexcc.util.Misc;
+import alexyzer.hexcc.misc.Util;
 import at.petrak.hexcasting.api.casting.ParticleSpray;
 import at.petrak.hexcasting.api.casting.eval.CastResult;
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment;
@@ -34,11 +34,11 @@ public class TurtleCastEnv extends CastingEnvironment implements IComputerBasedC
 
     //IComputerBasedCastEnv
 
-    public final Misc.DumpableList<String> revealBuffer = new Misc.DumpableList<>();
+    public final Util.DumpableList<String> revealBuffer = new Util.DumpableList<>();
     public @Nullable OperatorSideEffect.DoMishap lastMishap;
 
     @Override
-    public Misc.DumpableList<String> getRevealBuffer() {
+    public Util.DumpableList<String> getRevealBuffer() {
         return revealBuffer;
     }
 
@@ -110,7 +110,7 @@ public class TurtleCastEnv extends CastingEnvironment implements IComputerBasedC
 
     @Override
     public List<ItemStack> getUsableStacks(StackDiscoveryMode mode) {
-        return Misc.getItems(turtle.getInventory());
+        return Util.getItems(turtle.getInventory());
     }
 
     @Override

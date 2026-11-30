@@ -4,7 +4,7 @@ import alexyzer.hexcc.HexCC;
 import alexyzer.hexcc.computer.StaffPocketUpgrade;
 import alexyzer.hexcc.computer.StaffTurtleUpgrade;
 import alexyzer.hexcc.computer.StaffUpgrade;
-import alexyzer.hexcc.util.StaffSaveComponent;
+import alexyzer.hexcc.misc.StaffSaveComponent;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeType;

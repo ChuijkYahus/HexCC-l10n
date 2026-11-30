@@ -1,7 +1,7 @@
 package alexyzer.hexcc;
 
 import alexyzer.hexcc.computer.HexLib;
-import alexyzer.hexcc.util.IotaPermit;
+import alexyzer.hexcc.misc.IotaPermit;
 import com.mojang.logging.LogUtils;
 import dan200.computercraft.api.ComputerCraftAPI;
 import me.shedaniel.autoconfig.AutoConfig;

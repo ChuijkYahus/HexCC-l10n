@@ -1,4 +1,4 @@
-package alexyzer.hexcc.util;
+package alexyzer.hexcc.misc;
 
 import alexyzer.hexcc.HexCC;
 import alexyzer.hexcc.HexCCConfig;
@@ -37,7 +37,7 @@ public class IotaPermit {
             try {
                 var contents = JsonParser.parseReader(resource.openAsReader()).getAsJsonObject();
                 contents.asMap().forEach((iota_type_str, json_bool) -> {
-                    var type = Misc.parseWithHexDefault(iota_type_str);
+                    var type = Util.parseWithHexDefault(iota_type_str);
                     var allowed = json_bool.getAsBoolean();
                     typePermits.put(type, allowed);
                 });
@@ -64,7 +64,7 @@ public class IotaPermit {
 
     public static Iota parseValidateLuaIota(Map<String, Object> luaIota, @Nullable ServerLevel level) {
         try {
-            var resLoc = Misc.parseWithHexDefault((String) luaIota.get("type"));
+            var resLoc = Util.parseWithHexDefault((String) luaIota.get("type"));
 
             var allowed = typePermits.getOrDefault(resLoc, HexCCConfig.ALLOW_UNKNOWN_IOTAS);
             if (!allowed) return new GarbageIota();

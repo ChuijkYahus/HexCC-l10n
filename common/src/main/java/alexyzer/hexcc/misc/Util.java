@@ -1,4 +1,4 @@
-package alexyzer.hexcc.util;
+package alexyzer.hexcc.misc;
 
 import at.petrak.hexcasting.api.HexAPI;
 import at.petrak.hexcasting.api.addldata.ADMediaHolder;
@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
-public class Misc {
+public class Util {
 
     public static class DumpableList<T> extends ArrayList<T> {
         public List<T> dump() {
@@ -75,7 +75,7 @@ public class Misc {
     @SuppressWarnings("JavadocReference") //I hope javadoc working just in source is fine.
     public static long extractMediaFromInventory(Iterable<ItemStack> inventory, long cost, boolean allowOvercast, boolean simulate, @Nullable LivingEntity damageableEntity, int optionalSize) {
 
-        List<ADMediaHolder> sources = Misc.scanItemsForMediaStuff(inventory, optionalSize);
+        List<ADMediaHolder> sources = Util.scanItemsForMediaStuff(inventory, optionalSize);
 
         for(ADMediaHolder source : sources) {
             long found = MediaHelper.extractMedia(source, cost, false, simulate);

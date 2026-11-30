@@ -1,7 +1,7 @@
 package alexyzer.hexcc.mixin.codec;
 
-import alexyzer.hexcc.util.EntityIotaHexCCAccess;
-import alexyzer.hexcc.util.LuaOps;
+import alexyzer.hexcc.misc.EntityIotaHexCCAccess;
+import alexyzer.hexcc.misc.LuaOps;
 import at.petrak.hexcasting.api.casting.iota.EntityIota;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
