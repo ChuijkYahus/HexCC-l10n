@@ -7,7 +7,7 @@ import alexyzer.hexcc.casting.LivingPocketCastEnv;
 import alexyzer.hexcc.casting.PlayerPocketCastEnv;
 import alexyzer.hexcc.casting.TurtleCastEnv;
 import alexyzer.hexcc.util.IotaPermit;
-import alexyzer.hexcc.util.IotaRepresentable;
+import alexyzer.hexcc.util.IotaSerialization;
 import alexyzer.hexcc.util.LanguageWorkaround;
 import alexyzer.hexcc.util.StaffSaveComponent;
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment;
@@ -90,7 +90,6 @@ public class StaffPeripheral implements IPeripheral {
 
         env = envInitializer.get();
         if (PERSIST_STATE) {
-            var image = dataGetter.get().get(StaffSaveComponent.INSTANCE);
             var nullableOptionalImage = dataGetter.get().get(StaffSaveComponent.INSTANCE);
             var nullableImage = nullableOptionalImage != null ? nullableOptionalImage.orElse(null) : null;
             vm = new CastingVM(
@@ -405,11 +404,11 @@ public class StaffPeripheral implements IPeripheral {
     }
 
     public Object serializeIota(Iota iota) {
-        return IotaRepresentable.getLuaRepresentation(iota);
+        return IotaSerialization.serialize(iota);
     }
 
     public Iota deserializeIota(Object iotaRepresentable) {
-        var iota = IotaRepresentable.getIotaRepresentation(iotaRepresentable, true);
+        var iota = IotaSerialization.deserialize(iotaRepresentable, env.getWorld(), true, totalStackSize);
         return IotaPermit.validateIota(iota, env.getWorld());
     }
 

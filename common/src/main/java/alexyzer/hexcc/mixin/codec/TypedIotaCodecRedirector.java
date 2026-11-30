@@ -1,9 +1,11 @@
 package alexyzer.hexcc.mixin.codec;
 
+import alexyzer.hexcc.util.IotaSerialization;
 import alexyzer.hexcc.util.LuaOps;
 import alexyzer.hexcc.util.Misc;
 import at.petrak.hexcasting.api.casting.iota.*;
 import at.petrak.hexcasting.api.utils.TreeList;
+import at.petrak.hexcasting.common.lib.hex.HexIotaTypes;
 import at.petrak.hexcasting.xplat.IXplatAbstractions;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.*;
@@ -79,6 +81,14 @@ public class TypedIotaCodecRedirector {
 
         @Override
         public <T> DataResult<Pair<Iota, T>> decode(DynamicOps<T> luaOps, T input) {
+            var context = IotaSerialization.getCurrentContext();
+            assert context != null;
+
+            if (context.totalSize >= HexIotaTypes.MAX_SERIALIZATION_TOTAL)
+                throw new IotaSerialization.DeserializationLimitException();
+
+            context.totalSize++;
+
             Iota iota;
             Supplier<String> errorMessageSupplier = null;
             switch (input) {
@@ -88,34 +98,52 @@ public class TypedIotaCodecRedirector {
                         var typeResLoc = Misc.parseWithHexDefault(typeStr);
                         var iotaType = IXplatAbstractions.INSTANCE.getIotaTypeRegistry().get(typeResLoc);
 
+                        var countBefore = context.totalSize;
+
                         var iotaResult = iotaType.codec().<T>decode(luaOps, MapLike.forMap((Map<T, T>) table, luaOps));
                         if (iotaResult.isError()) errorMessageSupplier =
                                 ((DataResult.Error<? extends Iota>) iotaResult).messageSupplier();
 
+                        var deserializedCount = context.totalSize - countBefore;
+
                         iota = iotaResult.hasResultOrPartial() ?
                                 iotaResult.getPartialOrThrow() :
                                 new GarbageIota();
-                        break;
+
+                        var unaccounted = Math.max(deserializedCount, iota.size()) - deserializedCount;
+                        context.totalSize += unaccounted;
+
+                        if (context.totalSize > HexIotaTypes.MAX_SERIALIZATION_TOTAL)
+                            throw new IotaSerialization.DeserializationLimitException();
                     }
                     //Vector
-                    if (
+                    else if (
                             table.size() == 3 &&
                             table.get("x") instanceof Number x &&
                             table.get("y") instanceof Number y &&
                             table.get("z") instanceof Number z
                     ) {
                         iota = new Vec3Iota(new Vec3(x.doubleValue(), y.doubleValue(), z.doubleValue()));
-                        break;
                     }
                     //List
-                    //TODO add deserialization limit
-                    var iotaList = new TreeList.TreeListBuilder<Iota>();
-                    return luaOps.getList(input).map(forEach -> {
-                        forEach.accept(elem -> {
-                            iotaList.addOne(decode(luaOps, elem).resultOrPartial().map(Pair::getFirst).orElseGet(GarbageIota::new));
+                    else {
+                        if (context.depth >= HexIotaTypes.MAX_SERIALIZATION_DEPTH)
+                            //TODO maybe other exception
+                            throw new IotaSerialization.DeserializationLimitException();
+
+                        context.depth++;
+
+                        var iotaList = new TreeList.TreeListBuilder<Iota>();
+                        var result = luaOps.getList(input).<Pair<Iota, T>>map(forEach -> {
+                            forEach.accept(elem -> {
+                                iotaList.addOne(decode(luaOps, elem).resultOrPartial().map(Pair::getFirst).orElseGet(GarbageIota::new));
+                            });
+                            return Pair.of(new ListIota(iotaList.result()), null);
                         });
-                        return Pair.of(new ListIota(iotaList.result()), null);
-                    });
+
+                        context.depth--;
+                        return result;
+                    }
                 }
                 case ObjectUtils.Null nil -> iota = new NullIota();
                 case Number num -> iota = new DoubleIota(num.doubleValue());
@@ -124,10 +152,9 @@ public class TypedIotaCodecRedirector {
                     return DataResult.error(() -> "Unexpected value: " + input);
                 }
             }
-            if (errorMessageSupplier != null) {
-                return DataResult.error(errorMessageSupplier, Pair.of(iota, null));
-            }
-            return DataResult.success(Pair.of(iota, null));
+            return errorMessageSupplier == null ?
+                    DataResult.success(Pair.of(iota, null)) :
+                    DataResult.error(errorMessageSupplier, Pair.of(iota, null));
         }
     };
 }
