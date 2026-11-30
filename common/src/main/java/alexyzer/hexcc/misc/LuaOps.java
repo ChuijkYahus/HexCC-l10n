@@ -74,14 +74,15 @@ public class LuaOps implements DynamicOps<Object> {
 
     @Override
     public DataResult<Object> mergeToList(Object input, @NotNull Object value) {
+        var nullableValue = value != empty() ? value : null;
         return switch (input) {
-            case ObjectUtils.Null nil -> value != empty() ?
-                    DataResult.success(Map.of(1.0, value)) :
+            case ObjectUtils.Null nil -> nullableValue != null ?
+                    DataResult.success(Map.of(1.0, nullableValue)) :
                     DataResult.success(Map.of("n", 1.0));
             case Map<?, ?> list -> getList(list).map(forEach -> {
                 var merged = Stream.builder();
                 forEach.accept(merged);
-                merged.accept(value != empty() ? value : null);
+                merged.accept(nullableValue);
                 return createList(merged.build());
             });
             default -> DataResult.error(() -> "Not a list: " + input);
@@ -136,9 +137,12 @@ public class LuaOps implements DynamicOps<Object> {
             @Override
             public void accept(Object v) {
                 n++;
-                if (v != null) {
-                    mapBuilder.put(n, v);
-                } else sparse = true;
+                var nullableV = v != empty() ? v : null;
+                if (nullableV != null) {
+                    mapBuilder.put(n, nullableV);
+                } else {
+                    sparse = true;
+                }
             }
         };
         input.forEachOrdered(perElement);
