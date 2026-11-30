@@ -1,5 +1,6 @@
 package alexyzer.hexcc.mixin.codec;
 
+import alexyzer.hexcc.EntityIotaHexCCAccess;
 import alexyzer.hexcc.util.LuaOps;
 import at.petrak.hexcasting.api.casting.iota.EntityIota;
 import com.mojang.serialization.*;
@@ -45,6 +46,10 @@ public abstract class EntityIotaCodecRedirector {
             inst -> inst.group(
                     UUIDUtil.STRING_CODEC.fieldOf("entityId").forGetter(EntityIota::getEntityId),
                     Codec.STRING.optionalFieldOf("entityName").forGetter(iota -> Optional.ofNullable(iota.getRawName()))
-            ).apply(inst, (entityId, entityName) -> new EntityIota(entityId, null))
+            ).apply(inst, (entityId, entityName) -> {
+                var entityIota = new EntityIota(entityId, null);
+                ((EntityIotaHexCCAccess) entityIota).hexcc$setArtificial(true);
+                return entityIota;
+            })
     );
 }

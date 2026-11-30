@@ -10,6 +10,7 @@
   "mixins": [
     "CircleOpMixins$OpImpetusDirMixin",
     "CircleOpMixins$OpImpetusPosMixin",
+    "EntityIotaMixin",
     "PatternRegistryManifestAccessor",
     "codec.EntityIotaCodecRedirector",
     "codec.HexPatternCodecRedirector",
