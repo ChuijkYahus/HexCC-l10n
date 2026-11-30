@@ -1,6 +1,7 @@
 package alexyzer.hexcc.mixincompanion;
 
 import alexyzer.hexcc.HexCCConfig;
+import alexyzer.hexcc.misc.IotaPermit;
 import alexyzer.hexcc.misc.IotaSerialization;
 import alexyzer.hexcc.misc.LuaOps;
 import alexyzer.hexcc.misc.Util;
@@ -79,6 +80,13 @@ public class LuaIotaCodecs {
                     //Iota
                     if (table.get("type") instanceof String typeStr) {
                         var typeResLoc = Util.parseWithHexDefault(typeStr);
+                        if (context.moderate) {
+                            var allowed = IotaPermit.typePermits.getOrDefault(typeResLoc, HexCCConfig.ALLOW_UNKNOWN_IOTAS);
+                            if (!allowed) {
+                                iota = new GarbageIota();
+                                break;
+                            }
+                        }
                         var iotaType = IXplatAbstractions.INSTANCE.getIotaTypeRegistry().get(typeResLoc);
 
                         var countBefore = context.totalSize;
