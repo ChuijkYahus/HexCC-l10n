@@ -51,7 +51,6 @@ import static alexyzer.hexcc.computer.StaffUpgrade.TYPE_STR;
 
 public class StaffPeripheral implements IPeripheral {
 
-    public CastingEnvironment env;
     public CastingVM vm;
     public IComputerAccess computer;
     public int totalStackSize = 0;
@@ -88,7 +87,7 @@ public class StaffPeripheral implements IPeripheral {
         //Init here
         this.computer = computer;
 
-        env = envInitializer.get();
+        var env = envInitializer.get();
         if (PERSIST_STATE) {
             var nullableOptionalImage = dataGetter.get().get(StaffSaveComponent.INSTANCE);
             var nullableImage = nullableOptionalImage != null ? nullableOptionalImage.orElse(null) : null;
@@ -117,7 +116,6 @@ public class StaffPeripheral implements IPeripheral {
                     .build()
             );
 
-        env = null;
         vm = null;
         computer = null;
     }
@@ -272,6 +270,8 @@ public class StaffPeripheral implements IPeripheral {
         }
 
         needsUpdate = true;
+
+        var env = vm.getEnv();
         var level = env.getWorld();
 
         if (iota instanceof ListIota listIota)
@@ -345,7 +345,7 @@ public class StaffPeripheral implements IPeripheral {
         }, lua);
 
         //Throw error meanwhile
-        var msgComponent = mishap.errorMessageWithName(env, NULL_MISHAP_CTX);
+        var msgComponent = mishap.errorMessageWithName(vm.getEnv(), NULL_MISHAP_CTX);
         if (msgComponent != null) {
             //Getting a message is expected to be thread safe
             var msgString = LanguageWorkaround.getEnglishComponentString.apply(msgComponent);
@@ -408,6 +408,7 @@ public class StaffPeripheral implements IPeripheral {
     }
 
     public Iota deserializeIota(Object iotaRepresentable) {
+        var env = vm.getEnv();
         var iota = IotaSerialization.deserialize(iotaRepresentable, env.getWorld(), true, totalStackSize);
         return IotaPermit.validateIota(iota, env.getWorld());
     }
