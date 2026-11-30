@@ -10,7 +10,10 @@
   "mixins": [
     "CircleOpMixins$OpImpetusDirMixin",
     "CircleOpMixins$OpImpetusPosMixin",
-    "PatternRegistryManifestAccessor"
+    "PatternRegistryManifestAccessor",
+    "codec.EntityIotaCodecRedirector",
+    "codec.HexPatternCodecRedirector",
+    "codec.TypedIotaCodecRedirector"
   ],
   "injectors": {
     "defaultRequire": 1
