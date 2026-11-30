@@ -1,4 +1,4 @@
-package alexyzer.hexcc.misc;
+package alexyzer.hexcc.mixincompanion;
 
 public interface EntityIotaHexCCAccess {
     boolean hexcc$isArtificial();

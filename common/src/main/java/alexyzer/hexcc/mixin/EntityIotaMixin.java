@@ -1,6 +1,6 @@
 package alexyzer.hexcc.mixin;
 
-import alexyzer.hexcc.misc.EntityIotaHexCCAccess;
+import alexyzer.hexcc.mixincompanion.EntityIotaHexCCAccess;
 import at.petrak.hexcasting.api.casting.iota.EntityIota;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

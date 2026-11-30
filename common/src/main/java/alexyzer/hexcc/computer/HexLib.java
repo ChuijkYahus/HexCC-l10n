@@ -2,10 +2,10 @@ package alexyzer.hexcc.computer;
 
 import alexyzer.hexcc.HexCC;
 import alexyzer.hexcc.misc.CompactLookup;
-import alexyzer.hexcc.misc.LanguageWorkaround;
 import alexyzer.hexcc.misc.LuaOps;
 import alexyzer.hexcc.misc.Util;
 import alexyzer.hexcc.mixin.PatternRegistryManifestAccessor;
+import alexyzer.hexcc.mixincompanion.LanguageWorkaround;
 import at.petrak.hexcasting.api.HexAPI;
 import at.petrak.hexcasting.api.casting.iota.IotaType;
 import at.petrak.hexcasting.api.casting.iota.PatternIota;

@@ -1,5 +1,6 @@
 package alexyzer.hexcc.misc;
 
+import alexyzer.hexcc.mixincompanion.LanguageWorkaround;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

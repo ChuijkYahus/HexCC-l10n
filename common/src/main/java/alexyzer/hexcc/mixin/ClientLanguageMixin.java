@@ -1,7 +1,7 @@
 package alexyzer.hexcc.mixin;
 
 import alexyzer.hexcc.misc.CompactLookup;
-import alexyzer.hexcc.misc.LanguageWorkaround;
+import alexyzer.hexcc.mixincompanion.LanguageWorkaround;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;

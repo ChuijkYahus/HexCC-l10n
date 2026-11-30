@@ -1,6 +1,6 @@
 package alexyzer.hexcc.mixin;
 
-import alexyzer.hexcc.misc.LanguageWorkaround;
+import alexyzer.hexcc.mixincompanion.LanguageWorkaround;
 import net.minecraft.locale.Language;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

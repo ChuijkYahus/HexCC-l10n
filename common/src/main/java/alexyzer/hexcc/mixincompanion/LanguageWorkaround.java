@@ -1,4 +1,4 @@
-package alexyzer.hexcc.misc;
+package alexyzer.hexcc.mixincompanion;
 
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
