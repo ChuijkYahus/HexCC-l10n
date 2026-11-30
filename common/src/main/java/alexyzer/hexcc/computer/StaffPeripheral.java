@@ -54,6 +54,7 @@ public class StaffPeripheral implements IPeripheral {
     public CastingEnvironment env;
     public CastingVM vm;
     public IComputerAccess computer;
+    public int totalStackSize = 0;
 
     protected final Supplier<CastingEnvironment> envInitializer;
     public final Supplier<DataComponentPatch> dataGetter;
@@ -82,6 +83,7 @@ public class StaffPeripheral implements IPeripheral {
     }
 
     @Override
+    @SuppressWarnings("OptionalAssignedToNull")
     public void attach(@NotNull IComputerAccess computer) {
         //Init here
         this.computer = computer;
@@ -89,10 +91,13 @@ public class StaffPeripheral implements IPeripheral {
         env = envInitializer.get();
         if (PERSIST_STATE) {
             var image = dataGetter.get().get(StaffSaveComponent.INSTANCE);
+            var nullableOptionalImage = dataGetter.get().get(StaffSaveComponent.INSTANCE);
+            var nullableImage = nullableOptionalImage != null ? nullableOptionalImage.orElse(null) : null;
             vm = new CastingVM(
-                    image != null && image.isPresent() ? image.get() : new CastingImage(),
+                    nullableImage != null ? nullableImage : new CastingImage(),
                     env
             );
+            recalculateStackSize();
         } else {
             vm = CastingVM.empty(env);
         }
@@ -312,6 +317,7 @@ public class StaffPeripheral implements IPeripheral {
         if (IotaType.isTooLargeToSerialize(newStack)) doMishap(new MishapStackSize(), lua);
         image = image.copy(newStack, image.getParenCount(), image.getParenthesized(), image.getEscapeNext(), image.getSimulateNext(), image.getOpsConsumed(), image.getComponents());
         vm.setImage(image);
+        recalculateStackSize();
     }
 
     public Iota getRavenmind() {
@@ -405,5 +411,12 @@ public class StaffPeripheral implements IPeripheral {
     public Iota deserializeIota(Object iotaRepresentable) {
         var iota = IotaRepresentable.getIotaRepresentation(iotaRepresentable, true);
         return IotaPermit.validateIota(iota, env.getWorld());
+    }
+
+    public void recalculateStackSize() {
+        totalStackSize = 0;
+        for (Iota iota : vm.getImage().getStack()) {
+            totalStackSize += iota.size();
+        }
     }
 }
