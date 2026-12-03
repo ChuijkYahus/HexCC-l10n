@@ -6,32 +6,21 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JavaOps;
 import com.mojang.serialization.MapLike;
-import dan200.computercraft.api.lua.LuaTable;
 import org.apache.commons.lang3.ObjectUtils;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Spliterator;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 public class LuaOps implements DynamicOps<Object> {
 
     public static final LuaOps INSTANCE = new LuaOps();
-
-    /**
-     * @return sequence {@code table.size()} or {@code -1} if not sequence.
-     **/
-    @Deprecated
-    public static int getSequence(Map<?, ?> table) {
-        if (table instanceof LuaTable<?, ?> luaTable) {
-            return luaTable.size() == luaTable.length() ? luaTable.size() : -1;
-        } else {
-            var sequence = 0;
-            while (table.containsKey((double) (sequence + 1))) sequence++;
-            return table.size() == sequence ? sequence : -1;
-        }
-    }
 
     @Override
     public Object empty() {
@@ -42,6 +31,7 @@ public class LuaOps implements DynamicOps<Object> {
     @Override
     public <U> U convertTo(DynamicOps<U> outOps, Object input) {
         return switch (input) {
+            case null -> outOps.empty();
             case ObjectUtils.Null nil -> outOps.empty();
             case Map<?, ?> map -> convertMap(outOps, input);
             case List<?> list -> convertList(outOps, input);
@@ -73,40 +63,54 @@ public class LuaOps implements DynamicOps<Object> {
     }
 
     @Override
-    public DataResult<Object> mergeToList(Object input, @NotNull Object value) {
-        var nullableValue = value != empty() ? value : null;
-        return switch (input) {
-            case ObjectUtils.Null nil -> nullableValue != null ?
-                    DataResult.success(Map.of(1.0, nullableValue)) :
-                    DataResult.success(Map.of("n", 1.0));
-            case Map<?, ?> list -> getList(list).map(forEach -> {
+    public DataResult<Object> mergeToList(Object input, Object value) {
+        var notNullValue = wrapAsNotNullable(value);
+        var nullableInput = unwrapAsNullable(input);
+
+        if (nullableInput instanceof Map<?, ?> map) {
+            return getList(map).map(forEach -> {
                 var merged = Stream.builder();
                 forEach.accept(merged);
-                merged.accept(nullableValue);
+                merged.accept(notNullValue);
                 return createList(merged.build());
             });
-            default -> DataResult.error(() -> "Not a list: " + input);
-        };
+        }
+
+        if (nullableInput == null) return DataResult.success(
+                notNullValue != empty() ?
+                        Map.of(1.0, notNullValue) :
+                        Map.of("n", 1.0)
+        );
+
+        return DataResult.error(() -> "Not a list: " + input);
     }
 
     @Override
-    public DataResult<Object> mergeToMap(Object input, @NotNull Object key, @NotNull Object value) {
-        if (input != empty() && !(input instanceof Map<?, ?>))
+    public DataResult<Object> mergeToMap(Object input, @NotNull Object key, Object value) {
+        var nullableInput = unwrapAsNullable(input);
+        if (nullableInput != null && !(nullableInput instanceof Map<?, ?>))
             return DataResult.error(() -> "Not a map: " + input);
 
-        if (key == empty()) return DataResult.error(() -> "Key cannot be null");
+        if (unwrapAsNullable(key) == null)
+            return DataResult.error(() -> "Key cannot be null");
 
-        if (/*input nil*/!(input instanceof Map<?, ?> map))
-            return DataResult.success(value != empty() ? Map.of(key, value) : Map.of());
+        var nullableValue = unwrapAsNullable(value);
 
-        if (value == empty()) return DataResult.success(input);
-        if (map.isEmpty()) return DataResult.success(Map.of(key, value));
-
-        var merged = ImmutableMap.builderWithExpectedSize(map.size() + 1);
-        merged.putAll(map);
-        merged.put(key, value);
-
-        return DataResult.success(merged.buildKeepingLast());
+        if (nullableInput instanceof Map<?, ?> map) {
+            if (nullableValue == null) return DataResult.success(input);
+            if (!map.isEmpty()) {
+                var merged = ImmutableMap.builderWithExpectedSize(map.size() + 1);
+                merged.putAll(map);
+                merged.put(key, value);
+                return DataResult.success(merged.buildKeepingLast());
+            } else {
+                return DataResult.success(Map.of(key, value));
+            }
+        } else return DataResult.success(
+                nullableValue != null ?
+                        Map.of(key, value) :
+                        Map.of()
+        );
     }
 
     @Override
@@ -137,9 +141,8 @@ public class LuaOps implements DynamicOps<Object> {
             @Override
             public void accept(Object v) {
                 n++;
-                var nullableV = v != empty() ? v : null;
-                if (nullableV != null) {
-                    mapBuilder.put(n, nullableV);
+                if (unwrapAsNullable(v) != null) {
+                    mapBuilder.put(n, v);
                 } else {
                     sparse = true;
                 }
@@ -154,15 +157,15 @@ public class LuaOps implements DynamicOps<Object> {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public DataResult<Stream<Object>> getStream(Object input) {
-        if (!(input instanceof Map<?, ?>))
+        if (!(input instanceof Map<?, ?> map))
             return DataResult.error(() -> "Not a list: " + input);
 
-        var streamBuilder = Stream.builder();
-        return getList(input).map(forEach -> {
-            forEach.accept(streamBuilder);
-            return streamBuilder.build();
-        });
+        return DataResult.success(StreamSupport.stream(
+                TableSpliterator.create((Map<Object, Object>) map),
+                false
+        ));
     }
 
     @Override
@@ -180,38 +183,156 @@ public class LuaOps implements DynamicOps<Object> {
     }
 
     @Override
+    @SuppressWarnings({"unchecked", "StatementWithEmptyBody"})
     public DataResult<Consumer<Consumer<Object>>> getList(Object input) {
         if (!(input instanceof Map<?, ?> map))
             return DataResult.error(() -> "Not a list: " + input);
 
-        var n = map.get("n");
-        //sequence
-        if (n == null) {
-            return DataResult.success(action -> {
-                var i = 0.0;
-                Object v;
-                while ((v = map.get(++i)) != null) {
-                    action.accept(v);
-                }
-            });
-        }
-        //sparse
-        if (n instanceof Number num) {
-            var size = num.doubleValue();
-            if (size == (int) size && size >= 1.0) {
-                return DataResult.success(action -> {
-                    for (var i = 1.0; i <= size; i++) {
-                        var v = map.get(i);
-                        action.accept(v != null ? v : empty());
-                    }
-                });
-            }
-        }
-        return DataResult.error(() -> "Expected 'n' to be a positive integer, but got: " + n);
+        return DataResult.success(elementConsumer -> {
+            var tableSpliterator = TableSpliterator.create((Map<Object, Object>) map);
+            while (tableSpliterator.tryAdvance(elementConsumer)) ;
+        });
     }
 
     @Override
     public DataResult<MapLike<Object>> getMap(Object input) {
         return JavaOps.INSTANCE.getMap(input);
+    }
+
+    public static @NotNull Object wrapAsNotNullable(Object o) {
+        return o != null ? o : INSTANCE.empty();
+    }
+
+    public static @Nullable Object unwrapAsNullable(Object o) {
+        return o != INSTANCE.empty() ? o : null;
+    }
+
+    public static boolean isValidIntegralDoubleIndex(Object o) {
+        return o instanceof Double n &&
+               Double.isFinite(n) && n == Math.floor(n) &&
+               n >= 1.0 && n <= Integer.MAX_VALUE;
+    }
+
+    public static abstract class TableSpliterator implements Spliterator<Object> {
+
+        protected final Map<Object, Object> table;
+        protected double i = 1.0;
+
+        protected TableSpliterator(Map<Object, Object> table) {
+            this.table = table;
+        }
+
+        public static TableSpliterator create(Map<Object, Object> table) {
+            var n = table.get("n");
+            return isValidIntegralDoubleIndex(n) ?
+                    new KnownSize(table, (double) n) :
+                    new Sparse(table);
+        }
+
+        @Override
+        public int characteristics() {
+            return ORDERED | SIZED | NONNULL;
+        }
+
+        public static class KnownSize extends TableSpliterator {
+
+            private final double size;
+
+            public KnownSize(Map<Object, Object> table, double knownSize) {
+                super(table);
+                size = knownSize;
+            }
+
+            @Override
+            public boolean tryAdvance(Consumer<? super Object> action) {
+                if (i <= size) {
+                    var v = table.get(i++);
+                    action.accept(wrapAsNotNullable(v));
+                    return true;
+                }
+                return false;
+            }
+
+            @Override
+            public Spliterator<Object> trySplit() {
+                return null;
+            }
+
+            @Override
+            public long estimateSize() {
+                return (long) (size - i + 1);
+            }
+        }
+
+        public static class Sparse extends TableSpliterator {
+
+            private final double[] integralKeys;
+            private int numKeys = 0;
+            private int integralKeyIdx = 0;
+            private double integralKey;
+
+            public Sparse(Map<Object, Object> table) {
+                super(table);
+
+                //Collect valid keys
+                integralKeys = new double[table.size()];
+                table.forEach((k, v) -> {
+                    if (isValidIntegralDoubleIndex(k)) {
+                        integralKeys[numKeys++] = (double) k;
+                    }
+                });
+                Arrays.sort(
+                        this.integralKeys,
+                        //Tail may not be initialized
+                        0, numKeys
+                );
+
+                if (numKeys > 0) {
+                    integralKey = this.integralKeys[0];
+                } else {
+                    //Nothing  to iterate
+                    integralKey = -1;
+                }
+            }
+
+            @Override
+            public boolean tryAdvance(Consumer<? super Object> action) {
+                if (!(integralKey >= 1.0)) return false;
+
+                //Wait for present key
+                if (i == integralKey) {
+                    action.accept(wrapAsNotNullable(table.get(i)));
+                    i++;
+
+                    //Advance to next expected key
+                    if (++integralKeyIdx < numKeys) {
+                        integralKey = integralKeys[integralKeyIdx];
+                    } else {
+                        //Finish iteration
+                        integralKey = -1;
+                    }
+                } else {
+                    //Pass holes
+                    action.accept(INSTANCE.empty());
+                    i++;
+                }
+
+                return true;
+            }
+
+            @Override
+            public Spliterator<Object> trySplit() {
+                return null;
+            }
+
+            @Override
+            public long estimateSize() {
+                if (integralKey >= 1) {
+                    var maxKey = integralKeys[numKeys - 1];
+                    return (long) (maxKey - i + 1);
+                }
+                return 0;
+            }
+        }
     }
 }
