@@ -64,8 +64,8 @@ public class LuaOps implements DynamicOps<Object> {
 
     @Override
     public DataResult<Object> mergeToList(Object input, Object value) {
-        var notNullValue = wrapAsNotNullable(value);
         var nullableInput = unwrapAsNullable(input);
+        var notNullValue = wrapAsNotNullable(value);
 
         if (nullableInput instanceof Map<?, ?> map) {
             return getList(map).map(forEach -> {
@@ -83,6 +83,28 @@ public class LuaOps implements DynamicOps<Object> {
         );
 
         return DataResult.error(() -> "Not a list: " + input);
+    }
+
+    //Needed, otherwise default implementation returns prefix (which is empty()) on empty list
+    //Plus a bit more efficient than merging one by one
+    @Override
+    public DataResult<Object> mergeToList(Object list, List<Object> values) {
+        var nullableList = unwrapAsNullable(list);
+
+        if (nullableList instanceof Map<?, ?> map) {
+            return getList(map).map(forEachInPrefix -> {
+                var merged = Stream.builder();
+                forEachInPrefix.accept(merged);
+                values.forEach(merged);
+                return createList(merged.build());
+            });
+        }
+
+        if (nullableList == null) return DataResult.success(
+                createList(values.stream())
+        );
+
+        return DataResult.error(() -> "Not a list: " + list);
     }
 
     @Override
