@@ -8,6 +8,7 @@ import alexyzer.hexcc.casting.PlayerPocketCastEnv;
 import alexyzer.hexcc.casting.TurtleCastEnv;
 import alexyzer.hexcc.misc.IotaPermit;
 import alexyzer.hexcc.misc.IotaSerialization;
+import alexyzer.hexcc.misc.LuaOps;
 import alexyzer.hexcc.misc.StaffSaveComponent;
 import alexyzer.hexcc.mixincompanion.LanguageWorkaround;
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment;
@@ -36,7 +37,6 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -196,13 +196,11 @@ public class StaffPeripheral implements IPeripheral {
 
     @LuaFunction("getStack")
     public final MethodResult lua$getStack() throws LuaException {
-        return waitChanges(() -> {
-            var stackSeq = new ArrayList<>();
-            getStack().foreach(iota ->
-                    stackSeq.add(serializeIota(iota)));
-
-            return MethodResult.of(stackSeq);
-        });
+        return waitChanges(() -> MethodResult.of(
+                LuaOps.INSTANCE.createList(
+                        getStack().stream().map(this::serializeIota)
+                )
+        ));
     }
 
     @LuaFunction("setStack")
