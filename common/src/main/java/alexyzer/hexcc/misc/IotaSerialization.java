@@ -1,5 +1,6 @@
 package alexyzer.hexcc.misc;
 
+import alexyzer.hexcc.mixincompanion.LanguageWorkaround;
 import at.petrak.hexcasting.api.casting.iota.Iota;
 import at.petrak.hexcasting.api.casting.iota.IotaType;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +23,12 @@ public class IotaSerialization {
     }
 
     public static Object serialize(Object iotaRepresentable) {
-        return IotaType.TYPED_CODEC.encode((Iota) iotaRepresentable, LuaOps.INSTANCE, null).getPartialOrThrow();
+        try {
+            LanguageWorkaround.useClientEnglish.set(true);
+            return IotaType.TYPED_CODEC.encode((Iota) iotaRepresentable, LuaOps.INSTANCE, null).getPartialOrThrow();
+        } finally {
+            LanguageWorkaround.useClientEnglish.set(false);
+        }
     }
 
     public static final class Context {
