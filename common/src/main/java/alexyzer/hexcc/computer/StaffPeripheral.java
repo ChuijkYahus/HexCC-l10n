@@ -204,16 +204,14 @@ public class StaffPeripheral implements IPeripheral {
     }
 
     @LuaFunction("setStack")
+    @SuppressWarnings("unchecked")
     public final void lua$setStack(Map<?, ?> luaIotasSeq, ILuaContext lua) throws LuaException {
         doMainThreadTask(() -> {
             var stack = new TreeList.TreeListBuilder<Iota>();
 
-            double i = 1.0;
-            while (true) {
-                var luaIota = luaIotasSeq.get(i++);
-                if (luaIota == null) break;
-                stack.addOne(deserializeIota(luaIota));
-            }
+            LuaOps.TableSpliterator.create((Map<Object, Object>) luaIotasSeq)
+                    .forEachRemaining(luaIota ->
+                            stack.addOne(deserializeIota(luaIota)));
 
             setStack(stack.result(), lua);
             return null;
