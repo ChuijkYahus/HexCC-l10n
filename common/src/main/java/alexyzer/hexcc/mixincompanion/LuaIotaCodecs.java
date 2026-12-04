@@ -136,6 +136,7 @@ public class LuaIotaCodecs {
                         return result;
                     }
                 }
+                case null -> iota = new NullIota();
                 case ObjectUtils.Null nil -> iota = new NullIota();
                 case Number num -> iota = new DoubleIota(num.doubleValue());
                 case Boolean bool -> iota = new BooleanIota(bool);
