@@ -24,5 +24,5 @@ ___
 - Behaviour configs.
 - Data-driven system of allowing/disallowing certain iotas crossing Lua -> HexCasting boundary.
 - Iota-specific validation system extensible through Java-side HexCCAPI. This feature may change in later builds.
-- Equipping media phials as peripherals.
+- Equipping media phials as upgrades.
 - Turtle casting entity.
